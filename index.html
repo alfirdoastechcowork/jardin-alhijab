@@ -311,7 +311,7 @@ seg("fabs",FABRICS,()=>S[S.tab].f,k=>S[S.tab].f=k);seg("fins",FINISH,()=>S.abaya
 /* ---------- ronde et éventail : on les tourne du doigt ---------- */
 const doux2=matchMedia("(prefers-reduced-motion:reduce)"),tour=(d,n)=>((d%n)+n*1.5)%n-n/2;
 function roue(el,n,pas,trace,choisi,au){let p=0,but=0,v=0,on=false,x0=null,y0,p0,xp,tp,vx,bouge=false,av=0;
- const suit=t=>{const dt=Math.min(.032,(t-av)/1000||.016);av=t;v+=((but-p)*90-v*15)*dt;p+=v*dt;if(Math.abs(but-p)<.001&&Math.abs(v)<.01){p=but=((Math.round(but)%n)+n)%n;v=0;on=false;trace(p);return}trace(p);requestAnimationFrame(suit)},
+ const suit=t=>{const dt=Math.min(.032,(t-av)/1000||.016);av=t;v+=((but-p)*130-v*21)*dt;p+=v*dt;if(Math.abs(but-p)<.001&&Math.abs(v)<.01){p=but=((Math.round(but)%n)+n)%n;v=0;on=false;trace(p);return}trace(p);requestAnimationFrame(suit)},
  lance=()=>{if(doux2.matches){p=but=((Math.round(but)%n)+n)%n;v=0;trace(p);return}if(!on){on=true;av=performance.now();requestAnimationFrame(suit)}};
  el.addEventListener("pointerdown",e=>{if(e.button)return;x0=xp=e.clientX;y0=e.clientY;p0=p;tp=e.timeStamp;vx=0;bouge=false});
  el.addEventListener("pointermove",e=>{if(x0==null)return;const d=e.clientX-x0;if(!bouge){if(Math.abs(d)<8||Math.abs(d)<Math.abs(e.clientY-y0))return;bouge=true;el.setPointerCapture(e.pointerId);el.classList.add("tire","vu");x0=e.clientX;p0=p;return}
@@ -342,7 +342,7 @@ sc.addEventListener("click",e=>{if(e.target.closest("button"))return;const r=[..
  const x=Math.round((e.clientX-r[1].left)/r[1].width*W),y=Math.round((e.clientY-r[1].top)/r[1].height*H);load(k).then(([,m])=>{const i=(y*W+x)*4,A=m.data[i],B=m.data[i+W*H*4],t=B>120?"hijab":A>120?"abaya":y<POSE[k][1]+(POSE[k][2]-POSE[k][1])*.15&&y>POSE[k][1]?"hijab":null;if(!t||k!=S.look||t==S.tab)return;S.tab=t;if(S.what!="ensemble")S.what=t;ui()}).catch(()=>{})});
 const lames=$("cols");lames.innerHTML=COLORS.map(([n,c],i)=>`<button type="button" data-i="${i}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join("");
 const L12=[...lames.children],teint=i=>{S[S.tab].c=i;ui()};
-const eventail=roue(lames,L12.length,()=>66,p=>L12.forEach((b,i)=>{const d=tour(i-p,L12.length),a=Math.abs(d);b.style.visibility=a>5.4?"hidden":"";b.style.transform=`rotate(${d*8.2}deg) translateY(${-14*Math.max(0,1-a)}px)`;b.style.zIndex=Math.round(50-a*4)}),teint);
+const eventail=roue(lames,L12.length,()=>66,p=>L12.forEach((b,i)=>{const d=tour(i-p,L12.length),a=Math.abs(d);b.style.visibility=a>5.4?"hidden":"";b.style.transform=`rotate(${d*8.2}deg) translateY(${-14*Math.max(0,1-a)}px)`;b.style.zIndex=Math.round(50-a*4)}),teint,i=>{if(S[S.tab].c==i)return;vif=true;teint(i);vif=false});
 lames.onclick=e=>{const b=e.target.closest("button");if(b)teint(+b.dataset.i)};
 lames.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=(S[S.tab].c+d+L12.length)%L12.length;teint(i);L12[i].style.visibility="";L12[i].focus({preventScroll:true})});
 new ResizeObserver(()=>{mesure();ronde.trace()}).observe(sc);
@@ -362,7 +362,7 @@ function ui(){const o=S[S.tab];marks.forEach(f=>f());
  nomme(S.look);ronde.va(keys.indexOf(S.look),!entre);eventail.va(o.c,!entre);lames.dataset.f=o.f;
  $("cols").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i==o.c));$("finf").hidden=!has("abaya");
  $("desc").textContent=T().d;$("fdesc").textContent=FABRICS[o.f].d;$("fpart").textContent=": "+part(S.tab).toLowerCase();
- words();dress();keep()}
+ words();dress();prepare();keep()}
 document.addEventListener("input",()=>{$("mf").hidden=$("help").checked;words();keep()});
 $("copy").onclick=async e=>{let ok=true;try{await navigator.clipboard.writeText(text())}catch{ok=false;getSelection().selectAllChildren($("msg"))}e.target.textContent=ok?"Message copié":"Texte sélectionné, copiez-le";setTimeout(()=>e.target.textContent="Copier le message",2500)};
 
@@ -374,25 +374,64 @@ const load=k=>pix[k]??=Promise.all([read(`p/s/t-${k}.webp`,H),read(`p/${k}-m.web
 // couleur finale pour chaque niveau d'ombre ou de lumière
 function table(hex){const t=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),m=(t[0]+t[1]+t[2])/3,o=new Uint8ClampedArray(768);
  for(let i=0;i<256;i++){let s=i/100;if(s<1&&m>190)s=1+(s-1)*.6;for(let c=0;c<3;c++)o[i*3+c]=s<1?t[c]*s+(m<90?(s-1)*14:0):t[c]+t[c]*(s-1)*.45+(255-t[c])*(s-1)*.22+(s-1)*18}return o}
-let tick=0;const toile=()=>Object.assign(document.createElement("canvas"),{width:W,height:H});
-// un tourbillon de roses monte autour d'elle : une moitié passe derrière, l'autre devant
+const toile=()=>Object.assign(document.createElement("canvas"),{width:W,height:H});
+// lignes de la photo où commencent et finissent l'abaya puis le hijab
+const ZONES={evasee:[261,852,114,349],classique:[204,875,63,266],papillon:[348,844,155,399],kimono:[224,894,72,434],khimar:[509,920,110,644],jilbab:[707,879,81,709],hijab:[417,963,108,758]};
+const lisse=q=>q<=0?0:q>=1?1:q<.5?2*q*q:1-(2-2*q)**2/2;
+/* la carte graphique colore la photo : pas de calcul à attendre, la couleur part dès le toucher */
+const gpu=(()=>{const c=toile(),g=c.getContext("webgl",{antialias:false,depth:false,premultipliedAlpha:true});if(!g)return null;
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},P=g.createProgram();
+ g.attachShader(P,sh(g.VERTEX_SHADER,"attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
+ g.attachShader(P,sh(g.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 u;uniform sampler2D ph,mq;uniform vec4 a0,b0,a1,b1;uniform float front,fondu,choix;
+float lu(float n){return texture2D(mq,vec2(u.x,(clamp(u.y,.0006,.9994)+n)/3.)).r;}
+vec3 teinte(vec3 t,float s){float m=(t.r+t.g+t.b)/3.;if(m>.745)s=s<1.?1.+(s-1.)*.75:1.+(s-1.)*.12;return clamp(s<1.?t*s+(m<.353?(s-1.)*.055:0.):t+t*(s-1.)*.45+(1.-t)*(s-1.)*.22+(s-1.)*.07,0.,1.);}
+void main(){vec4 p=texture2D(ph,u);float A=lu(0.),B=lu(1.),s=lu(2.)*2.55;
+vec3 x=mix(p.rgb,teinte(a0.rgb,s),A*a0.a);x=mix(x,teinte(b0.rgb,s),B*b0.a);
+vec3 y=mix(p.rgb,teinte(a1.rgb,s),A*a1.a);y=mix(y,teinte(b1.rgb,s),B*b1.a);
+float w=u.y+.010*sin(u.x*17.+front*9.)+.006*sin(u.x*41.-front*14.),r=max(smoothstep(front-.022,front+.022,w),fondu),d=(w-front)/.03;
+vec3 c=mix(x,y,r)+vec3(1.,.93,.78)*exp(-d*d)*.34*mix(A,B,choix)*(1.-fondu);
+gl_FragColor=vec4(min(c,1.)*p.a,p.a);}`));
+ g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))return null;g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,"a");g.vertexAttribPointer(g.getAttribLocation(P,"a"),2,g.FLOAT,false,0,0);
+ const U=n=>g.getUniformLocation(P,n),u={};for(const n of["ph","mq","a0","b0","a1","b1","front","fondu","choix"])u[n]=U(n);g.uniform1i(u.mq,1);g.viewport(0,0,W,H);
+ const lot=new Map,img=async s=>{const b=await(await fetch(s)).blob();try{return await createImageBitmap(b,{premultiplyAlpha:"none",colorSpaceConversion:"none"})}catch{const i=new Image;i.src=URL.createObjectURL(b);await i.decode();return i}},
+ tex=(i,f)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,f,f,g.UNSIGNED_BYTE,i);for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);i.close?.();return t};
+ return{c,g,u,prete:k=>lot.get(k)?.t,
+  charge(k){let o=lot.get(k);if(o){lot.delete(k);lot.set(k,o);return o.p}o={};o.p=Promise.all([img(`p/s/t-${k}.webp`),img(`p/${k}-m.webp`)]).then(([a,b])=>{g.activeTexture(g.TEXTURE0);o.t=[tex(a,g.RGBA),tex(b,g.LUMINANCE)]}).catch(e=>{lot.delete(k);throw e});lot.set(k,o);
+   for(const[c,v]of lot)if(lot.size>4&&c!=k&&v.t){v.t.forEach(t=>g.deleteTexture(t));lot.delete(c)}return o.p},
+  peint(k,de,vers,front,fondu,choix){const t=lot.get(k).t;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t[0]);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,t[1]);
+   const co=(n,i,o)=>{const h=COLORS[i][1];g.uniform4f(u[n],parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255,i==o?0:1)},q=TENUES[k];
+   co("a0",de[0],q.ac);co("b0",de[1],q.hc);co("a1",vers[0],q.ac);co("b1",vers[1],q.hc);g.uniform1f(u.front,front);g.uniform1f(u.fondu,fondu);g.uniform1f(u.choix,choix);g.drawArrays(g.TRIANGLES,0,3)}}})();
+const pose=(e,src)=>{let c=e.querySelector("canvas");if(!c){c=toile();e.append(c)}const x=c.x??=c.getContext("2d");x.globalCompositeOperation="copy";x.drawImage(src,0,0);if(!c.vu){c.vu=1;e.querySelector("img").style.visibility="hidden"}};
+// pétales aux nuances du tissu choisi : ils tournent autour d'elle en suivant la vague de couleur
 const toiles=[190,220].map(z=>{const c=document.createElement("canvas");c.className="petales";c.style.zIndex=z;monde.append(c);return c});let vent=0;
-function petales(buste){const n=++vent,r=Math.min(2,devicePixelRatio||1),X=toiles.map(c=>{c.width=D.w*r;c.height=D.h*r;const x=c.getContext("2d");x.scale(r,r);return x}),bas=buste?D.h*1.02:D.sol,ht=buste?D.h:D.t*1.1,la=buste?D.w*.44:D.t*.27,
- L=Array.from({length:buste?90:110},()=>({a:Math.random()*6.3,r:.5+Math.random()*.7,d:Math.random()*.42,t:(5+Math.random()*7)*Math.min(1.5,D.t/400),v:4+Math.random()*4,c:["#f2a9bb","#e88aa2","#f9cdd6","#fbe3e6"][Math.random()*4|0]})),t0=performance.now();
- (function im(t){if(n!=vent)return;const p=(t-t0)/1900;X.forEach(x=>x.clearRect(0,0,D.w,D.h));if(p>=1)return;for(const q of L){const k=(p-q.d)/.58;if(k<=0||k>=1)continue;const an=q.a+k*q.v*2,s=Math.sin(an),x=X[s>0?1:0],R=la*q.r*(1.15-.45*k),m=q.t;x.save();x.translate(D.w/2+Math.cos(an)*R,bas-k*ht+s*R*.28);x.rotate(an*1.7);x.scale(1,.45+.4*Math.abs(Math.sin(an*2)));x.globalAlpha=Math.min(1,k*6,(1-k)*5);x.fillStyle=q.c;x.beginPath();x.moveTo(0,-m);x.bezierCurveTo(m,-m*.9,m*.8,m*.7,0,m);x.bezierCurveTo(-m*.8,m*.7,-m,-m*.9,0,-m);x.fill();x.restore()}requestAnimationFrame(im)})(t0)}
-// la nouvelle couleur monte des pieds à la tête avec les pétales
-function coule(e,neuf,n){let c=e.querySelector("canvas");const vieux=toile(),y=vieux.getContext("2d");y.drawImage(c||e.querySelector("img"),0,0,W,H);if(!c){c=toile();e.append(c)}const x=c.getContext("2d"),fin=()=>{x.globalCompositeOperation="copy";x.drawImage(neuf,0,0);x.globalCompositeOperation="source-over";e.querySelector("img").style.visibility="hidden"};
- x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-over";e.querySelector("img").style.visibility="hidden";if(doux2.matches)return fin();petales(e.classList.contains("buste"));
- const voile=toile(),z=voile.getContext("2d"),t0=performance.now();(function im(t){if(n!=tick&&e!=fem[keys.indexOf(S.look)])return fin();if(n!=tick)return;const q=(t-t0-320)/1000;if(q>=1)return fin();const u=Math.max(0,q),s=u<.5?2*u*u:1-(2-2*u)**2/2,E=H+20-s*(H+190);
-  let g=z.createLinearGradient(-30,E+150,30,E);g.addColorStop(0,"#000");g.addColorStop(1,"#0000");z.globalCompositeOperation="copy";z.drawImage(neuf,0,0);z.globalCompositeOperation="destination-in";z.fillStyle=g;z.fillRect(0,0,W,H);
-  x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-atop";x.drawImage(voile,0,0);g=x.createLinearGradient(-30,E+170,30,E);g.addColorStop(0,"#fff0");g.addColorStop(.6,"#fff3d680");g.addColorStop(1,"#fff0");x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";requestAnimationFrame(im)})(t0)}
-async function dress(){const k=S.look,t=T(),A=S.abaya.c,B=S.hijab.c,e=fem[keys.indexOf(k)];
- $("alt").setAttribute("aria-label",`Femme africaine portant : ${t.a}, ${COLORS[A][0].toLowerCase()}, et ${t.h}, ${COLORS[B][0].toLowerCase()}`);
- const co=A+"-"+B;e.co??=t.ac+"-"+t.hc;if(e.co==co)return;e.co=co;const n=++tick;
- try{const[im,mk]=await load(k);if(n!=tick){if(e.co==co)e.co="?";return}const d=new Uint8ClampedArray(im.data),M=mk.data,N=W*H*4,
+const nuance=(h,k)=>"rgb("+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(k>0?v+(255-v)*k:v*(1+k))}).join()+")";
+function petales(k,e,z0,z1,teint,duree){const n=++vent,r=Math.min(1.5,devicePixelRatio||1),w=Math.round(D.w*r),h=Math.round(D.h*r),X=toiles.map(c=>{if(c.width!=w||c.height!=h){c.width=w;c.height=h}return c.getContext("2d")}),bu=k=="hijab",
+ sol=(bu?D.h+2:D.sol)-POSE[k][2]*e.u,bas=sol+z1*e.u,haut=sol+z0*e.u,la=bu?D.w*.36:D.t*.2,cs=[nuance(teint,.12),nuance(teint,.34),nuance(teint,.58),nuance(teint,-.12),"#f2a9bb","#f9cdd6"],
+ L=Array.from({length:56},(_,i)=>({a:Math.random()*6.3,r:.75+Math.random()*.6,d:Math.random()**1.5*.3-.03,j:(Math.random()-.5)*26,t:(4.5+Math.random()*5.5)*Math.min(1.5,D.t/400),v:3.4+Math.random()*2.4,c:cs[i%6]})),t0=performance.now();
+ (function im(t){for(const x of X){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h)}if(n!=vent)return;const q=Math.max(0,t-t0)/duree;if(q>1.55)return;
+  for(const o of L){const s=q-o.d;if(s<=0)continue;const al=Math.min(1,s*7)*(s>1?1-(s-1)/.42:1);if(al<=0)continue;const an=o.a+s*o.v,si=Math.sin(an),x=X[si>0?1:0],R=la*o.r*(1-.25*Math.min(1,s)),m=o.t,c=r*Math.cos(an*1.7),d=r*Math.sin(an*1.7),y=.45+.4*Math.abs(Math.sin(an*2));
+   x.setTransform(c,d,-d*y,c*y,r*(D.w/2+Math.cos(an)*R),r*(bas+(haut-bas)*lisse(s)-Math.max(0,s-1)*46+o.j+si*R*.26));x.globalAlpha=al;x.fillStyle=o.c;x.beginPath();x.moveTo(0,-m);x.bezierCurveTo(m,-m*.9,m*.8,m*.7,0,m);x.bezierCurveTo(-m*.8,m*.7,-m,-m*.9,0,-m);x.fill()}requestAnimationFrame(im)})(t0)}
+let tick=0,finir=null,vif=false;const DUREE=760;
+async function dress(){const k=S.look,t=T(),vers=[S.abaya.c,S.hijab.c],e=fem[keys.indexOf(k)],vite=vif||doux2.matches;
+ $("alt").setAttribute("aria-label",`Femme africaine portant : ${t.a}, ${COLORS[vers[0]][0].toLowerCase()}, et ${t.h}, ${COLORS[vers[1]][0].toLowerCase()}`);
+ const de=e.co||[t.ac,t.hc];if(de[0]==vers[0]&&de[1]==vers[1])return;e.co=vers;const n=++tick;finir?.();finir=null;
+ try{
+  if(gpu&&!gpu.g.isContextLost()){if(!gpu.prete(k))await gpu.charge(k);if(e.co!=vers)return;
+   const i=de[1]!=vers[1]&&de[0]==vers[0]?1:0,Z=ZONES[k],z0=de[0]!=vers[0]&&de[1]!=vers[1]?Z[2]:Z[i*2],z1=Math.max(Z[i*2+1],i?0:Z[1]),image=(f,d)=>{gpu.peint(k,de,vers,f,d,i);pose(e,gpu.c)};
+   const fin=()=>image(-1,1);if(n!=tick)return fin();let ok=true;finir=()=>{ok=false;fin()};
+   if(!vite)petales(k,e,z0,z1,COLORS[vers[i]][1],DUREE);const t0=performance.now(),d=vite?150:DUREE,h=z1/H+.05,b=z0/H-.05;
+   (function im(t){if(!ok)return;const q=Math.max(0,t-t0)/d;if(q>=1){finir=null;return fin()}vite?image(2,q):image(h+(b-h)*lisse(q),0);requestAnimationFrame(im)})(t0);return}
+  const[im,mk]=await load(k);if(e.co!=vers)return;const d=new Uint8ClampedArray(im.data),M=mk.data,N=W*H*4,
   paint=(off,hex)=>{const L=table(hex);for(let i=0;i<N;i+=4){const a=M[i+off];if(a<3)continue;const s=M[i+2*N]*3,q=a/255;d[i]+=(L[s]-d[i])*q;d[i+1]+=(L[s+1]-d[i+1])*q;d[i+2]+=(L[s+2]-d[i+2])*q}};
-  if(A!=t.ac)paint(0,COLORS[A][1]);if(B!=t.hc)paint(N,COLORS[B][1]);
-  const neuf=toile();neuf.getContext("2d").putImageData(new ImageData(d,W,H),0,0);coule(e,neuf,n)}catch{e.co="?";if(n==tick)$("desc").textContent="La couleur n’a pas pu s’afficher sur la photo, mais elle est bien notée dans votre commande."}}
+  if(vers[0]!=t.ac)paint(0,COLORS[vers[0]][1]);if(vers[1]!=t.hc)paint(N,COLORS[vers[1]][1]);const c=toile();c.getContext("2d").putImageData(new ImageData(d,W,H),0,0);pose(e,c)
+ }catch{if(e.co==vers)e.co=de;if(n==tick)$("desc").textContent="La couleur n’a pas pu s’afficher sur la photo, mais elle est bien notée dans votre commande."}}
+// photo et masque préparés avant même que la cliente touche une couleur
+let vue1=false;const prepare=()=>{if(vue1&&gpu)gpu.charge(S.look).catch(()=>{})};new IntersectionObserver((l,o)=>{if(l[0].isIntersecting){o.disconnect();vue1=true;prepare()}},{rootMargin:"70% 0px"}).observe(sc);
 function boot(d){if(d?.S?.look&&TENUES[d.S.look])Object.assign(S,d.S);d?.v?.forEach(([i,x])=>{const e=$(i);if(e)e.type=="checkbox"?e.checked=x:e.value=x});$("mf").hidden=$("help").checked;ui()}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 }
