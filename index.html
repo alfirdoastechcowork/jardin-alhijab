@@ -44,7 +44,7 @@ p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor
 <section id="entree" aria-label="Visite de l’allée"><div class="vue" id="vue">
 <header class="nav"><a class="logo" href="#entree"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 30V14C4 8 11 6 16 1C21 6 28 8 28 14V30Z" fill="#0b5a3a"/><path d="M16 29V15M16 24C10 24 9 19 9 17C13 17 16 19 16 24M16 21C22 21 23 16 23 14C19 14 16 16 16 21" stroke="#cdebcb" stroke-width="1.6" fill="#dcbf82"/></svg>Jardin alhijab</a><a class="opt" href="#creer">Sur mesure</a><a class="opt" href="#mesures">Vos mesures</a><button class="mode" type="button"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/></svg><svg class="so" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M18.700 5.300L17 7M7 17l-1.700 1.700"/></svg></button><a class="go" href="#collection">Collection</a></header>
 <div class="hero" data-o id="hero"><h1>Suivez-la dans&nbsp;le&nbsp;jardin</h1><p>Elle vous mène aux tenues, une par une.</p></div>
-<button class="defile" id="defile" type="button"><span>Faites</span><i aria-hidden="true"><svg viewBox="0 0 60 190"><path class="halo" d="M30 6V184"/><path class="fil" d="M30 6V184"/><g class="perle"><circle class="ombre" cx="30" cy="98" r="19"/><circle class="nacre" cx="30" cy="95" r="15"/></g></svg></i><span>défiler</span></button>
+<button class="defile" id="defile" type="button"><span>Faites</span><i aria-hidden="true"><svg viewBox="0 0 60 190"><path class="halo" d="M30 6V184M19 18L30 6l11 12"/><path class="fil" d="M30 6V184M19 18L30 6l11 12"/><g class="perle"><circle class="ombre" cx="30" cy="98" r="19"/><circle class="nacre" cx="30" cy="95" r="15"/></g></svg></i><span>défiler</span></button>
 <div class="voile"></div>
 <div class="step" id="steps" aria-hidden="true"></div>
 <p class="sr" id="sn" aria-live="polite"></p><button class="lire" id="lire" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.200v13.600L19 12z"/></svg></button>
@@ -242,13 +242,14 @@ footer .ia{font-size:14px;opacity:.8}footer .mode{display:flex;align-items:cente
 .nuit .rond{border-color:#dcbf8273;box-shadow:none}
 .lire{position:absolute;z-index:2;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:#fbf8f1f2;color:#0b5a3a;display:grid;place-items:center;box-shadow:inset 0 0 0 4px #fbf8f1,inset 0 0 0 5px #c9a55f,0 10px 28px #04140e66;transition:opacity .25s,scale .25s}.lire[hidden]{display:grid;opacity:0;scale:.7;visibility:hidden}.lire svg{width:34px;height:34px;fill:currentColor;translate:1px}.lire:hover{background:#fff}.lire:active{scale:.94}
 .lire::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fbf8f1;animation:onde 2.2s ease-out infinite;pointer-events:none}@keyframes onde{from{scale:1;opacity:.9}to{scale:1.55;opacity:0}}
-/* signe de défilement : une perle glisse le long du fil d'or, posée sur l'image, sans fond */
+/* signe de défilement : une perle monte le long du fil d'or, comme le doigt, posée sur l'image, sans fond */
 .defile{grid-template-columns:7.200rem auto 7.200rem;align-items:center;justify-items:stretch;gap:6px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:600 34px/1 "Cormorant Garamond",Georgia,serif}.defile span{background:none;box-shadow:none;padding:0;color:#07402a;text-align:right;text-shadow:0 0 5px #fbf8f1,0 0 12px #fbf8f1,0 0 22px #fbf8f1}.defile i+span{text-align:left}
 .defile i{display:block;width:60px;height:clamp(140px,23vh,230px);height:clamp(140px,23svh,230px);border-radius:0;background:none;box-shadow:none;animation:none}.defile.petit{display:block}.defile.petit i{width:52px;height:120px}.defile svg{width:100%;height:100%;fill:none;overflow:visible;display:block}.defile path+path{animation:none}
-.defile .halo{stroke:#fbf8f1a6;stroke-width:8;stroke-linecap:round}.defile .fil{stroke:#98702c;stroke-width:3;stroke-linecap:round}.defile .ombre{fill:#07402a38}.defile .nacre{fill:#fffdf8;stroke:#b98a3c;stroke-width:4.500}
-.defile .perle{animation:perle 2.400s cubic-bezier(.6,0,.3,1) infinite}@keyframes perle{0%{transform:translateY(-70px);opacity:0}20%{opacity:1}78%{transform:translateY(66px);opacity:1}100%{transform:translateY(72px);opacity:0}}
+.defile .halo{stroke:#fbf8f1a6;stroke-width:8;stroke-linecap:round}.defile .fil{stroke:#98702c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.defile .ombre{fill:#07402a38}.defile .nacre{fill:#fffdf8;stroke:#b98a3c;stroke-width:4.500}
+.defile .perle{animation:perle 2.400s cubic-bezier(.6,0,.3,1) infinite}@keyframes perle{0%{transform:translateY(72px);opacity:0}20%{opacity:1}78%{transform:translateY(-58px);opacity:1}100%{transform:translateY(-64px);opacity:0}}
 .defile:hover .fil{stroke:#7d5a1f}.defile:active .nacre{fill:#f3dfb2}
-@media(max-height:700px){.defile:not(.petit) i{height:112px}}
+@media(max-height:700px){.defile:not(.petit) i{height:128px}}
+@media(max-aspect-ratio:4/5){.defile,.defile.petit{left:auto;right:6px;translate:none;padding:0;min-width:60px;font-size:30px}.defile:not(.petit){grid-template:"a i" 1fr "b i" 1fr/auto 60px;gap:2px 0}.defile span{grid-area:a;align-self:end}.defile i{grid-area:i}.defile i+span{grid-area:b;align-self:start;text-align:right}}
 @media(min-aspect-ratio:4/5){.defile:not(.petit){left:clamp(20px,5vw,90px);translate:none;padding:0;grid-template-columns:60px auto auto;gap:0 .28em;bottom:clamp(20px,5vh,56px);margin-left:-18px}.defile:not(.petit) i{order:-1}.defile:not(.petit) span{color:#fbf8f1;text-align:left;text-shadow:0 1px 4px #04140ee6,0 0 18px #04140eb3}}
 .nuit .defile span{color:#f6efdf;text-shadow:0 1px 3px #04140e,0 0 14px #04140e}.nuit .defile .halo{stroke:#04140e80}.nuit .defile .fil,.nuit .defile .nacre{stroke:#dcbf82}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -449,10 +450,11 @@ const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const but=()=>{const s=Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-vue.offsetHeight)))*(N+1.35),i=Math.floor(s);return Math.min(N+1,i+ss(.22,.92,s-i))};
 function fiche(p){const i=Math.round(p),pres=Math.abs(p-i)<.3;$("hero").hidden=p>.3;$("fin").hidden=p<N+.7;const ok=pres&&i>0&&i<=N;
  if(i!=cur){cur=i;[...$("steps").children].forEach((e,k)=>e.classList.toggle("on",k==i));const m=items[i-1];$("sn").textContent=m?m.n:""}}
-// flèche « faites défiler » : visible à l'entrée, puis rappelée si l'on s'arrête devant une tenue ; la toucher fait avancer
-const df=$("defile");let repos=0;
-function guide(){clearTimeout(repos);const i=Math.round(p);if(i==0&&p<.12){df.className="defile";df.removeAttribute("aria-label");return}
- df.classList.add("off");if(i<=N&&p<N+.7)repos=setTimeout(()=>{if(Math.abs(p-Math.round(p))<.3){df.setAttribute("aria-label","Avancer à la tenue suivante");df.className="defile petit"}},1800)}
+// signe « faites défiler » : visible 3 secondes à l'arrivée, puis 3 secondes après chaque défilement ; le toucher fait avancer
+const df=$("defile"),DUREE=3000;let repos=0,arret=0;
+function signe(){clearTimeout(repos);if(p>=N+.7)return;const debut=p<.12;df.className=debut?"defile":"defile petit";if(debut)df.removeAttribute("aria-label");else df.setAttribute("aria-label","Avancer à la tenue suivante");repos=setTimeout(()=>{if(!df.matches(":focus-visible"))df.classList.add("off")},DUREE)}
+function guide(){clearTimeout(arret);clearTimeout(repos);df.classList.add("off");arret=setTimeout(signe,300)}
+vue.addEventListener("click",e=>{if(!e.target.closest("a,button")&&df.classList.contains("off"))signe()});
 df.onclick=()=>{const i=Math.min(N+1,Math.round(p)+1),h=sec.offsetHeight-vue.offsetHeight;scrollTo({top:scrollY+sec.getBoundingClientRect().top+h*Math.min(1,(i+.04)/(N+1.35)),behavior:calme.matches?"auto":"smooth"})};
 let p=but(),dessine=()=>{};fiche(p);guide();
 let dernier=0,marche=false;
@@ -546,7 +548,7 @@ document.addEventListener("visibilitychange",()=>document.hidden&&taire());
 function animer(){if(calme.matches)return;for(const o of vivants){const pres=Math.abs(p-(o.i+1))<.8;if(pres&&!o.vid){const v=o.vid=document.createElement("video");v.muted=v.loop=v.playsInline=true;v.setAttribute("playsinline","");
   film(o.n,"s").then(u=>{v.src=u;v.addEventListener("playing",()=>{if(o.tx)return;const t=o.tx=new T.VideoTexture(v);let vu=0;const tic=()=>{if(++vu==4){o.mt.film.value=1;o.mt.map=t;o.mt.needsUpdate=true}if(!marche&&!v.paused)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)};tic()});if(Math.abs(p-(o.i+1))<.8)v.play().catch(()=>{})}).catch(()=>{o.vid=null})}
  else if(o.vid?.src){if(pres&&o.vid.paused&&!$("cine").open)o.vid.play().catch(()=>{});else if(!pres&&!o.vid.paused)o.vid.pause()}}}
-dessine=()=>{rendre();voix();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);
+dessine=()=>{rendre();voix();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);if(p<.12)guide();
 new ResizeObserver(()=>{etapes();rendre();voix()}).observe(vue);
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cv.remove()});cv.addEventListener("webglcontextrestored",()=>{vue.prepend(cv);rendre()});
 const ray=new T.Raycaster(),vise=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);return ray.intersectObjects(modeles)[0]};
