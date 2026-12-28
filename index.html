@@ -36,7 +36,7 @@ p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor
 .defile{position:absolute;z-index:3;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:grid;justify-items:center;gap:7px;border:0;background:none;padding:0;color:#07402a;font-weight:600;font-size:17px;transition:opacity .35s,visibility .35s}
 .defile span{background:#f6faf3;border-radius:22px;padding:9px 18px;white-space:nowrap;box-shadow:0 6px 18px #07402a40}
 .defile i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#e4577f;color:#fff;box-shadow:0 8px 20px #07402a59;animation:saut 1.5s ease-in-out infinite}.defile svg{width:32px;height:32px}.defile path+path{animation:suite 1.5s ease-in-out infinite}
-.defile.off{opacity:0;visibility:hidden}.defile.petit{left:auto;right:14px;translate:none;bottom:calc(var(--h,96px) + clamp(14px,3vh,34px) + 14px)}.defile.petit span{display:none}.defile.petit i{width:52px;height:52px}
+.defile.off{opacity:0;visibility:hidden}.defile.petit span{display:none}.defile.petit i{width:52px;height:52px}
 @keyframes saut{0%,100%{transform:translateY(-5px)}50%{transform:translateY(7px)}}@keyframes suite{0%,100%{opacity:.35}50%{opacity:1}}
 .vue [data-o]{transition:opacity .25s,visibility .25s}
 @media(max-width:620px){.nav a.opt,.step{display:none}}
@@ -47,7 +47,7 @@ p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor
 <button class="defile" id="defile" type="button"><span id="dft">Faites défiler pour avancer</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6"/><path d="M6 13l6 6 6-6"/></svg></i></button>
 <div class="voile"></div>
 <div class="step" id="steps" aria-hidden="true"></div>
-<div class="sheet" data-o id="sheet" hidden><b id="sn"></b><p id="sd"></p><button type="button" id="sb">Voir</button></div>
+<p class="sr" id="sn" aria-live="polite"></p><button class="lire" id="lire" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.200v13.600L19 12z"/></svg></button>
 <div class="fin" data-o id="fin" hidden><h2>Choisissez votre tenue</h2><div><a href="#collection">Toute la collection</a><a href="#creer">Créer la mienne</a></div></div>
 </div></section>
 <style>
@@ -246,6 +246,8 @@ footer .mode{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 
 .nuit .vue{color:#f6efdf}.nuit .nav{background:linear-gradient(#062a1fe6,#062a1f00)}.nuit .nav .logo path:first-child{fill:#cdebcb}.nuit .nav .logo path+path{stroke:#0b5a3a}.nuit .hero p,.nuit .hero h1,.nuit .fin h2{text-shadow:0 1px 3px #04140ecc,0 0 22px #04140e99}
 .nuit .monde::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 62%,#93a5c599,#2b4674e6);mix-blend-mode:multiply}.nuit .brume{background:radial-gradient(60% 46% at 50% 40%,#5f7ba87a,#5f7ba800)}
 .nuit .rond{border-color:#dcbf8273;box-shadow:none}
+.lire{position:absolute;z-index:2;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:#fbf8f1f2;color:#0b5a3a;display:grid;place-items:center;box-shadow:inset 0 0 0 4px #fbf8f1,inset 0 0 0 5px #c9a55f,0 10px 28px #04140e66;transition:opacity .25s,scale .25s}.lire[hidden]{display:grid;opacity:0;scale:.7;visibility:hidden}.lire svg{width:34px;height:34px;fill:currentColor;translate:1px}.lire:hover{background:#fff}.lire:active{scale:.94}
+.lire::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fbf8f1;animation:onde 2.2s ease-out infinite;pointer-events:none}@keyframes onde{from{scale:1;opacity:.9}to{scale:1.55;opacity:0}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>
 <footer><div class="in"><span class="logo">Jardin alhijab</span><span>Abayas et hijabs sur mesure</span><button class="mode" type="button"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/></svg><svg class="so" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M18.700 5.300L17 7M7 17l-1.700 1.700"/></svg><span>Mode sombre</span></button></div></footer>
@@ -396,8 +398,8 @@ const SCENES=[
  {v:"rose",n:"Fleurs perlées",b:"Écouter",t:"abaya vieux rose à fleurs perlées",st:[[.8,2.65,"Bienvenue dans mon jardin ce matin."],[2.7,5,"Aujourd’hui, je veux vous montrer cette pièce."],[5.1,7.9,"C’est une superbe abaya vieux rose."],[8,10.4,"Regardez ces délicates fleurs perlées."],[11.1,13.6,"J’espère qu’elle vous plaira autant qu’à moi."]]},
  {v:"blanche",n:"Broderies dorées",b:"Regarder",t:"abaya blanche à broderies dorées",st:[]}];
 const ALLEE=["v:accueil","730","410","v:rose","525","785","v:blanche","90","520"];  // ce qui est exposé dans l'allée, « v: » pour une scène filmée
-/* silhouettes détourées, posées sur le sol de l'allée : [photo dans p/s/, taille en mètres, 1 si animée (même nom en .mp4)] */
-const DEBOUT={"730":["730",1.74],"410":["410",1.72],"525":["525",1.5],"785":["785",1.74],"90":["90",1.72],"520":["520",1.76],"v:accueil":["accueil",1.76,1],"v:rose":["rose",1.8],"v:blanche":["blanche",1.76,1]};
+/* silhouettes détourées, posées sur le sol de l'allée : [photo dans p/s/, taille en mètres, 1 si animée (même nom en .mp4), 2 si elle parle] */
+const DEBOUT={"730":["730",1.74],"410":["410",1.72],"525":["525",1.5],"785":["785",1.74],"90":["90",1.72],"520":["520",1.76],"v:accueil":["accueil",1.76,2],"v:rose":["rose",1.8,2],"v:blanche":["blanche",1.76,1]};
 const FILMS={},film=(n,d="v")=>FILMS[d+n]??=fetch(`p/${d}/${n}.mp4`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{delete FILMS[d+n];throw e});
 {
 const $=i=>document.getElementById(i),un=id=>COLLECTION.find(p=>p.id==id),D={};let filtre="tous";
@@ -446,13 +448,12 @@ const voir=m=>m.v?ouvrirScene(m.v):ouvrirModele(m.id);
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // 0 = entrée, 1..N = tenues, N+1 = fin ; on s'arrête un moment devant chaque tenue
 const but=()=>{const s=Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-vue.offsetHeight)))*(N+1.35),i=Math.floor(s);return Math.min(N+1,i+ss(.22,.92,s-i))};
-function fiche(p){const i=Math.round(p),pres=Math.abs(p-i)<.3;$("hero").hidden=p>.3;$("fin").hidden=p<N+.7;const ok=pres&&i>0&&i<=N;$("sheet").hidden=!ok;
- if(i!=cur){cur=i;[...$("steps").children].forEach((e,k)=>e.classList.toggle("on",k==i));const m=items[i-1];if(m){$("sn").textContent=m.n;$("sb").textContent=m.v?m.b:"Voir";$("sd").textContent=m.v?"Vidéo, 15 secondes":(m.qui=="e"?"Fille":"Femme")+(m.code?`, modèle ${m.code}`:"")+(m.c.length>1?`, ${m.c.length} couleurs`:"")}}}
-$("sb").onclick=()=>voir(items[cur-1]);
+function fiche(p){const i=Math.round(p),pres=Math.abs(p-i)<.3;$("hero").hidden=p>.3;$("fin").hidden=p<N+.7;const ok=pres&&i>0&&i<=N;
+ if(i!=cur){cur=i;[...$("steps").children].forEach((e,k)=>e.classList.toggle("on",k==i));const m=items[i-1];$("sn").textContent=m?m.n:""}}
 // flèche « faites défiler » : visible à l'entrée, puis rappelée si l'on s'arrête devant une tenue ; la toucher fait avancer
 const df=$("defile");let repos=0;
 function guide(){clearTimeout(repos);const i=Math.round(p);if(i==0&&p<.12){df.className="defile";df.removeAttribute("aria-label");return}
- df.classList.add("off");if(i<=N&&p<N+.7)repos=setTimeout(()=>{if(Math.abs(p-Math.round(p))<.3){df.style.setProperty("--h",$("sheet").offsetHeight+"px");df.setAttribute("aria-label","Avancer à la tenue suivante");df.className="defile petit"}},1800)}
+ df.classList.add("off");if(i<=N&&p<N+.7)repos=setTimeout(()=>{if(Math.abs(p-Math.round(p))<.3){df.setAttribute("aria-label","Avancer à la tenue suivante");df.className="defile petit"}},1800)}
 df.onclick=()=>{const i=Math.min(N+1,Math.round(p)+1),h=sec.offsetHeight-vue.offsetHeight;scrollTo({top:scrollY+sec.getBoundingClientRect().top+h*Math.min(1,(i+.04)/(N+1.35)),behavior:calme.matches?"auto":"smooth"})};
 let p=but(),dessine=()=>{};fiche(p);guide();
 let dernier=0,marche=false;
@@ -508,13 +509,14 @@ const decoupe=()=>{const m=basic({color:"#fff",transparent:true,alphaTest:.04,si
  if(film>.5){vec2 u=vec2(clamp(vMapUv.x,.004,.996)*.5,vMapUv.y);vec3 c=texture2D(map,u).rgb;diffuseColor.rgb*=pow(c,vec3(2.2));diffuseColor.a*=smoothstep(.12,.9,texture2D(map,u+vec2(.5,0.)).g);}
  else{vec4 c=texture2D(map,vMapUv);diffuseColor*=c;}
  #endif`)};return m};
+const paroles=[],lire=$("lire"),V3=new T.Vector3();let parle=null;
 const ANG=.3,ECART=1.02,modeles=[],vivants=[],tailles=EXPO.map(id=>({W:DEBOUT[id][1]*.6,H:DEBOUT[id][1]}));
 function poser(n,H,x,z,ry,vu){const G=new T.Group();G.position.set(x,0,z);G.rotation.y=ry;S.add(G);const mt=decoupe(),o={G,mt};
  lo.load(`p/s/${n}.webp`,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;const W=H*t.image.width/t.image.height;
   const q=o.q=new T.Mesh(new T.PlaneGeometry(W,H),mt);q.position.y=H/2-.012;q.renderOrder=3;mt.map=t;mt.opacity=1;mt.needsUpdate=true;G.add(q);
   o.om=basic({map:t,color:"#141a10",transparent:true,opacity:.36,depthWrite:false,side:T.DoubleSide});const om=o.ombre=couche(W,H,o.om,x,z-.03,ry);om.renderOrder=1;
   o.pm=basic({map:tache0(),transparent:true,depthWrite:false});const pd=o.pied=new T.Mesh(new T.PlaneGeometry(W*1.06,.62),o.pm);pd.rotation.x=-Math.PI/2;pd.position.set(0,.016,-.04);pd.renderOrder=2;G.add(pd);vu&&vu(W,q);rendre()});return o}
-items.forEach((m,i)=>{const s=i%2?-1:1,[n,H,anime]=DEBOUT[EXPO[i]],o=poser(n,H,s*ECART,-PAS*(i+1),-s*ANG,(W,q)=>{tailles[i].W=W;q.userData.i=i;modeles.push(q);if(vue.clientWidth)etapes()});if(anime)vivants.push({n,i,mt:o.mt})});
+items.forEach((m,i)=>{const s=i%2?-1:1,[n,H,anime]=DEBOUT[EXPO[i]],Q={},o=poser(n,H,s*ECART,-PAS*(i+1),-s*ANG,(W,q)=>{tailles[i].W=W;q.userData.i=i;modeles.push(q);if(anime==2)paroles.push(Q);Q.q=q;if(vue.clientWidth)etapes()});if(anime==1)vivants.push({n,i,mt:o.mt});Object.assign(Q,{n,i,H,mt:o.mt,G:o.G})});
 // la femme qui ouvre le chemin : elle avance dans l'allée puis repart de l'entrée
 const elle=poser("marche",1.76,0,8,0),mv=document.createElement("video");mv.muted=mv.loop=mv.playsInline=true;mv.setAttribute("playsinline","");let t0=0,pret=false;
 function suivre(){if(!elle.q)return;const t=t0?((performance.now()-t0)/1000)%13:1.2,z=ST[0].z-(haut?2.9:3.5)-t*.8,o=(t0?ss(0,.5,t)*(1-ss(11.4,13,t)):1)*(1-ss(.35,.8,p))*ss(.7,1.8,C.position.z-z);
@@ -524,7 +526,7 @@ function marcher(){if(calme.matches)return;const ok=p<.85&&!$("cine").open;if(ok
 // positions de la caméra
 
 function etapes(){const w=vue.clientWidth,h=vue.clientHeight,a=w/h;R.setSize(w,h,false);C.aspect=a;C.fov=a<.8?64:52;C.updateProjectionMatrix();const th=Math.tan(C.fov*Math.PI/360);haut=a<.8;
- const bas=haut?.30:.12,rec=({W,H})=>Math.max((H+.2)/(2*th*(haut?.62:.72)),(W+.16)/(2*th*a*(haut?.86:.6)));
+ const bas=haut?.17:.12,rec=({W,H})=>Math.max((H+.2)/(2*th*(haut?.68:.72)),(W+.16)/(2*th*a*(haut?.86:.6)));
  ST=[{x:0,y:1.75,z:haut?11.2:12.5,lx:haut?0:-.24*th*a*15.5,ly:haut?3.7:4.8,lz:-3}];
  items.forEach((m,i)=>{const s=i%2?-1:1,cx=s*ECART,cz=-PAS*(i+1),t=tailles[i],d=rec(t),ly=t.H/2-bas*d*th*(haut?.62:1);ST.push({x:cx-s*Math.sin(ANG)*d,y:1.32,z:cz+Math.cos(ANG)*d,lx:cx,ly,lz:cz})});
  ST.push({x:0,y:1.7,z:ZF+(haut?9.6:10.2),lx:0,ly:haut?3.3:3.45,lz:ZF})}
@@ -532,15 +534,24 @@ const lk=new T.Vector3();
 function rendre(){if(!ST.length)return;const i=Math.max(0,Math.min(N,Math.floor(p))),f=p-i,A=ST[i],B=ST[i+1],m=(k,e=f)=>A[k]+(B[k]-A[k])*e,r=ss(.12,1,f);
  // on avance d'abord, on tourne le regard ensuite
  C.position.set(m("x",ss(0,.9,f)),m("y"),m("z"));lk.set(m("lx",r),m("ly"),m("lz",f<1?1-Math.pow(1-f,1.6):1));C.lookAt(lk);suivre();R.render(S,C)}
+// bouton lecture posé sur la personne ; le son s'arrête dès qu'on la dépasse
+function voix(){const o=paroles.find(o=>Math.abs(p-(o.i+1))<.32);if(parle&&Math.abs(p-(parle.i+1))>=.32)taire();
+ for(const w of paroles)if(!w.v&&Math.abs(p-(w.i+1))<1.2){const v=w.v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.addEventListener("ended",()=>taire());film(w.n,"s").then(u=>{if(!v.src)v.src=u}).catch(()=>{})}
+ lire.hidden=!o||parle==o;if(!o)return;V3.set(-.235*tailles[o.i].W,o.H*.5,.02).applyMatrix4(o.G.matrixWorld).project(C);lire.style.transform=`translate(${(V3.x+1)/2*vue.clientWidth}px,${(1-V3.y)/2*vue.clientHeight}px)`;lire.o=o;const m=items[o.i];lire.setAttribute("aria-label","Écouter : "+m.n)}
+function taire(){const o=parle;if(!o)return;parle=null;o.v.pause();o.v.currentTime=0;o.mt.film.value=0;o.mt.map=o.photo;o.mt.needsUpdate=true;rendre();voix()}
+lire.onclick=()=>{const o=lire.o,v=o?.v;if(!v)return;if(!v.src)v.src=`p/s/${o.n}.mp4`;v.muted=false;v.currentTime=0;parle=o;o.photo??=o.mt.map;lire.hidden=true;
+ const pose=()=>{if(parle!=o)return;o.tx??=(t=>t)(new T.VideoTexture(v));o.mt.film.value=1;o.mt.map=o.tx;o.mt.needsUpdate=true;(function tic(){if(parle!=o)return;if(!marche)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)})()};
+ v.play().then(()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(pose):setTimeout(pose,120)).catch(()=>{if(parle==o)taire()})};
+document.addEventListener("visibilitychange",()=>document.hidden&&taire());
 // une présentatrice s'anime quand on s'en approche, et se met en pause derrière nous
 function animer(){if(calme.matches)return;for(const o of vivants){const pres=Math.abs(p-(o.i+1))<.8;if(pres&&!o.vid){const v=o.vid=document.createElement("video");v.muted=v.loop=v.playsInline=true;v.setAttribute("playsinline","");
   film(o.n,"s").then(u=>{v.src=u;v.addEventListener("playing",()=>{if(o.tx)return;const t=o.tx=new T.VideoTexture(v);let vu=0;const tic=()=>{if(++vu==4){o.mt.film.value=1;o.mt.map=t;o.mt.needsUpdate=true}if(!marche&&!v.paused)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)};tic()});if(Math.abs(p-(o.i+1))<.8)v.play().catch(()=>{})}).catch(()=>{o.vid=null})}
  else if(o.vid?.src){if(pres&&o.vid.paused&&!$("cine").open)o.vid.play().catch(()=>{});else if(!pres&&!o.vid.paused)o.vid.pause()}}}
-dessine=()=>{rendre();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);
-new ResizeObserver(()=>{etapes();rendre()}).observe(vue);
+dessine=()=>{rendre();voix();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);
+new ResizeObserver(()=>{etapes();rendre();voix()}).observe(vue);
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cv.remove()});cv.addEventListener("webglcontextrestored",()=>{vue.prepend(cv);rendre()});
 const ray=new T.Raycaster(),vise=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);return ray.intersectObjects(modeles)[0]};
-cv.addEventListener("click",e=>{const t=vise(e);if(t&&t.distance<9&&p>.5)voir(items[t.object.userData.i])});
+cv.addEventListener("click",e=>{const t=vise(e);if(!t||t.distance>9||p<.5)return;const i=t.object.userData.i,o=paroles.find(o=>o.i==i);if(!o)return voir(items[i]);if(parle==o)taire();else if(lire.o==o&&!lire.hidden)lire.click()});
 cv.addEventListener("pointermove",e=>{if(e.pointerType=="mouse"){const t=vise(e);cv.style.cursor=t&&t.distance<9?"pointer":""}});
 }catch(e){console.warn("Allée 3D indisponible",e);sec.style.height="100svh";$("hero").querySelector("h1").textContent="Bienvenue au jardin";$("hero").querySelector("p").textContent="Découvrez la collection, puis commandez sur WhatsApp.";$("steps").hidden=true;df.hidden=true;vue.classList.add("fixe")}
 </script>
