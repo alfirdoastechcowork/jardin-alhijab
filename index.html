@@ -103,6 +103,7 @@ dialog::backdrop{background:#07402acc}.fiche{display:grid;grid-template-columns:
 .stage.tire{cursor:grabbing}.monde{position:absolute;inset:0;isolation:isolate;background:#b9cba6 url(p/d/fond.webp) 50% 100%/cover;transition:transform .7s cubic-bezier(.3,.8,.3,1);transform-origin:50% 14%}.zoomed .monde{transform:scale(2.1)}
 .fem{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}.fem img,.fem canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
 .fem::before{content:"";position:absolute;left:var(--px);top:var(--py);width:64%;height:7%;translate:-50% -56%;background:radial-gradient(closest-side,#141a109c,#141a1044 60%,#141a1000)}.fem.buste::before{display:none}
+.petales{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .brume{position:absolute;inset:0;z-index:90;pointer-events:none;background:radial-gradient(60% 46% at 50% 40%,#e6f0d9b3,#e6f0d900)}
 .rond{position:absolute;z-index:1;border:1px solid #98702c8c;border-radius:50%;box-shadow:0 0 0 5px #fbf8f12e,inset 0 0 0 5px #fbf8f12e;pointer-events:none}
 .glisse{position:absolute;z-index:3;left:14px;top:14px;height:48px;display:flex;align-items:center;gap:12px;white-space:nowrap;padding:10px 16px;border-radius:var(--r);background:#fbf8f1f2;font-weight:600;font-size:15px;pointer-events:none;transition:opacity .4s;box-shadow:0 6px 18px #07402a33}.glisse svg{width:34px;height:14px;fill:none;stroke:#98702c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:va 1.6s ease-in-out infinite alternate}.vu .glisse{opacity:0}@keyframes va{from{translate:-5px}to{translate:5px}}
@@ -253,7 +254,7 @@ footer .mode{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 
 
 <script>
 /* ===== À MODIFIER PAR LA BOUTIQUE ===== */
-const WHATSAPP = "";  // numéro international sans + ni espaces, ex. 229XXXXXXXXXX
+const WHATSAPP = "2290197652962";  // numéro international sans + ni espaces, ex. 229XXXXXXXXXX
 // une tenue = une photo dans p/ ; a et h : nom des deux pièces ; ac et hc : numéro de leur couleur sur la photo
 const TENUES = {
   evasee:{n:"Évasée",a:"Abaya évasée",h:"Hijab drapé",ac:6,hc:7,x:"or",d:"Abaya ample à galon doré, avec un hijab drapé sur les épaules."},
@@ -348,12 +349,17 @@ const load=k=>pix[k]??=Promise.all([read(`p/s/t-${k}.webp`,H),read(`p/${k}-m.web
 function table(hex){const t=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),m=(t[0]+t[1]+t[2])/3,o=new Uint8ClampedArray(768);
  for(let i=0;i<256;i++){let s=i/100;if(s<1&&m>190)s=1+(s-1)*.6;for(let c=0;c<3;c++)o[i*3+c]=s<1?t[c]*s+(m<90?(s-1)*14:0):t[c]+t[c]*(s-1)*.45+(255-t[c])*(s-1)*.22+(s-1)*18}return o}
 let tick=0;const toile=()=>Object.assign(document.createElement("canvas"),{width:W,height:H});
-// la nouvelle couleur coule de la tête aux pieds, comme un tissu qu'on déroule
+// un tourbillon de roses monte autour d'elle : une moitié passe derrière, l'autre devant
+const toiles=[190,220].map(z=>{const c=document.createElement("canvas");c.className="petales";c.style.zIndex=z;monde.append(c);return c});let vent=0;
+function petales(buste){const n=++vent,r=Math.min(2,devicePixelRatio||1),X=toiles.map(c=>{c.width=D.w*r;c.height=D.h*r;const x=c.getContext("2d");x.scale(r,r);return x}),bas=buste?D.h*1.02:D.sol,ht=buste?D.h:D.t*1.1,la=buste?D.w*.44:D.t*.27,
+ L=Array.from({length:buste?90:110},()=>({a:Math.random()*6.3,r:.5+Math.random()*.7,d:Math.random()*.42,t:(5+Math.random()*7)*Math.min(1.5,D.t/400),v:4+Math.random()*4,c:["#f2a9bb","#e88aa2","#f9cdd6","#fbe3e6"][Math.random()*4|0]})),t0=performance.now();
+ (function im(t){if(n!=vent)return;const p=(t-t0)/1900;X.forEach(x=>x.clearRect(0,0,D.w,D.h));if(p>=1)return;for(const q of L){const k=(p-q.d)/.58;if(k<=0||k>=1)continue;const an=q.a+k*q.v*2,s=Math.sin(an),x=X[s>0?1:0],R=la*q.r*(1.15-.45*k),m=q.t;x.save();x.translate(D.w/2+Math.cos(an)*R,bas-k*ht+s*R*.28);x.rotate(an*1.7);x.scale(1,.45+.4*Math.abs(Math.sin(an*2)));x.globalAlpha=Math.min(1,k*6,(1-k)*5);x.fillStyle=q.c;x.beginPath();x.moveTo(0,-m);x.bezierCurveTo(m,-m*.9,m*.8,m*.7,0,m);x.bezierCurveTo(-m*.8,m*.7,-m,-m*.9,0,-m);x.fill();x.restore()}requestAnimationFrame(im)})(t0)}
+// la nouvelle couleur monte des pieds à la tête avec les pétales
 function coule(e,neuf,n){let c=e.querySelector("canvas");const vieux=toile(),y=vieux.getContext("2d");y.drawImage(c||e.querySelector("img"),0,0,W,H);if(!c){c=toile();e.append(c)}const x=c.getContext("2d"),fin=()=>{x.globalCompositeOperation="copy";x.drawImage(neuf,0,0);x.globalCompositeOperation="source-over";e.querySelector("img").style.visibility="hidden"};
- x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-over";e.querySelector("img").style.visibility="hidden";if(doux2.matches)return fin();
- const voile=toile(),z=voile.getContext("2d"),t0=performance.now();(function im(t){if(n!=tick&&e!=fem[keys.indexOf(S.look)])return fin();if(n!=tick)return;const q=Math.min(1,(t-t0)/850);if(q>=1)return fin();const s=q<.5?2*q*q:1-(2-2*q)**2/2,E=-20+s*(H+200);
-  let g=z.createLinearGradient(-30,E-150,30,E);g.addColorStop(0,"#000");g.addColorStop(1,"#0000");z.globalCompositeOperation="copy";z.drawImage(neuf,0,0);z.globalCompositeOperation="destination-in";z.fillStyle=g;z.fillRect(0,0,W,H);
-  x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-atop";x.drawImage(voile,0,0);g=x.createLinearGradient(-30,E-170,30,E);g.addColorStop(0,"#fff0");g.addColorStop(.6,"#fff3d680");g.addColorStop(1,"#fff0");x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";requestAnimationFrame(im)})(t0)}
+ x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-over";e.querySelector("img").style.visibility="hidden";if(doux2.matches)return fin();petales(e.classList.contains("buste"));
+ const voile=toile(),z=voile.getContext("2d"),t0=performance.now();(function im(t){if(n!=tick&&e!=fem[keys.indexOf(S.look)])return fin();if(n!=tick)return;const q=(t-t0-320)/1000;if(q>=1)return fin();const u=Math.max(0,q),s=u<.5?2*u*u:1-(2-2*u)**2/2,E=H+20-s*(H+190);
+  let g=z.createLinearGradient(-30,E+150,30,E);g.addColorStop(0,"#000");g.addColorStop(1,"#0000");z.globalCompositeOperation="copy";z.drawImage(neuf,0,0);z.globalCompositeOperation="destination-in";z.fillStyle=g;z.fillRect(0,0,W,H);
+  x.globalCompositeOperation="copy";x.drawImage(vieux,0,0);x.globalCompositeOperation="source-atop";x.drawImage(voile,0,0);g=x.createLinearGradient(-30,E+170,30,E);g.addColorStop(0,"#fff0");g.addColorStop(.6,"#fff3d680");g.addColorStop(1,"#fff0");x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";requestAnimationFrame(im)})(t0)}
 async function dress(){const k=S.look,t=T(),A=S.abaya.c,B=S.hijab.c,e=fem[keys.indexOf(k)];
  $("alt").setAttribute("aria-label",`Femme africaine portant : ${t.a}, ${COLORS[A][0].toLowerCase()}, et ${t.h}, ${COLORS[B][0].toLowerCase()}`);
  const co=A+"-"+B;e.co??=t.ac+"-"+t.hc;if(e.co==co)return;e.co=co;const n=++tick;
