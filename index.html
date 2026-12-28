@@ -8,6 +8,7 @@
 <script>/* mode choisi par la cliente, sinon celui de son téléphone */
 {const r=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)");try{const v=localStorage.getItem("jardin-mode");if(v)r.dataset.theme=v}catch{}
 const f=()=>r.classList.toggle("nuit",r.dataset.theme?r.dataset.theme=="dark":m.matches);f();m.addEventListener("change",f);new MutationObserver(f).observe(r,{attributeFilter:["data-theme"]});window.jour=f}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 :root{color-scheme:light dark;--leaf:#0b5a3a;--deep:#07402a;--sage:#cdebcb;--pink:light-dark(#98702c,#dcbf82);--bg:light-dark(#fbf8f1,#083825);--ink:light-dark(#0b2f20,#eef6ee);--soft:light-dark(#55635a,#c3d6c8);--line:light-dark(#d8ccb2,#3f7a5e);--fill:light-dark(#efeadc,#0f4d35);--on:light-dark(#0b5a3a,#cdebcb);--onink:light-dark(#fff,#06301f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -241,6 +242,7 @@ footer .ia{font-size:14px;opacity:.8}footer .mode{display:flex;align-items:cente
 .nuit .monde::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 62%,#93a5c599,#2b4674e6);mix-blend-mode:multiply}.nuit .brume{background:radial-gradient(60% 46% at 50% 40%,#5f7ba87a,#5f7ba800)}
 .nuit .rond{border-color:#dcbf8273;box-shadow:none}
 .lire{position:absolute;z-index:2;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:#fbf8f1f2;color:#0b5a3a;display:grid;place-items:center;box-shadow:inset 0 0 0 4px #fbf8f1,inset 0 0 0 5px #c9a55f,0 10px 28px #04140e66;transition:opacity .25s,scale .25s}.lire[hidden]{display:grid;opacity:0;scale:.7;visibility:hidden}.lire svg{width:34px;height:34px;fill:currentColor;translate:1px}.lire:hover{background:#fff}.lire:active{scale:.94}
+.lire.charge svg{opacity:.25}.lire.charge::after{inset:-7px!important;border:3px solid #fbf8f1;border-right-color:#0000;animation:tourne .8s linear infinite!important}@keyframes tourne{to{rotate:1turn}}
 .lire::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fbf8f1;animation:onde 2.2s ease-out infinite;pointer-events:none}@keyframes onde{from{scale:1;opacity:.9}to{scale:1.55;opacity:0}}
 /* signe de défilement : une perle monte le long du fil d'or, comme le doigt, posée sur l'image, sans fond */
 .defile{grid-template-columns:7.200rem auto 7.200rem;align-items:center;justify-items:stretch;gap:6px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:600 34px/1 "Cormorant Garamond",Georgia,serif}.defile span{background:none;box-shadow:none;padding:0;color:#07402a;text-align:right;text-shadow:0 0 5px #fbf8f1,0 0 12px #fbf8f1,0 0 22px #fbf8f1}.defile i+span{text-align:left}
@@ -320,7 +322,7 @@ function roue(el,n,pas,trace,choisi,au){let p=0,but=0,v=0,on=false,x0=null,y0,p0
  return{va(i,sec){if(x0!=null&&bouge)return;const d=tour(i-but,n);if(!d&&!sec)return;but+=d;if(sec){p=but;v=0;trace(p)}else lance()},elan(d){if(doux2.matches)return;p=but-d;lance()},get p(){return p},trace:()=>trace(p)}}
 // tête et pieds sur chaque photo détourée [milieu, haut, bas], pour poser la femme sur le sol
 const POSE={evasee:[357,112,894],classique:[361,63,910],papillon:[368,154,882],kimono:[353,69,918],khimar:[355,109,920],jilbab:[358,80,908],hijab:[358,107,963]};
-const sc=$("ronde"),monde=$("monde"),N7=keys.length,fem=keys.map(k=>{const e=document.createElement("div"),[x,,b]=POSE[k];e.className="fem"+(k=="hijab"?" buste":"");e.style.cssText=`--px:${x/7.2}%;--py:${b/9.64}%`;e.innerHTML=`<img src="p/s/t-${k}.webp" width="720" height="964" alt="" draggable="false">`;monde.append(e);return e});
+const sc=$("ronde"),monde=$("monde"),N7=keys.length,fem=keys.map(k=>{const e=document.createElement("div"),[x,,b]=POSE[k];e.className="fem"+(k=="hijab"?" buste":"");e.style.cssText=`--px:${x/7.2}%;--py:${b/9.64}%`;e.innerHTML=`<img src="p/s/t-${k}.webp" width="720" height="964" alt="" draggable="false" loading="lazy" decoding="async">`;monde.append(e);return e});
 let D={};
 function mesure(){const w=sc.clientWidth,h=sc.clientHeight,fh=Math.max(h,w*1.217),hor=h-fh*.647,sol=h*.945,t=Math.min(h*.86,w*1.18),R=Math.min(w*.66,t*.78);D={w,h,hor,sol,t,R};
  fem.forEach((e,i)=>{const k=keys[i],[,a,b]=POSE[k],u=(k=="hijab"?Math.min(h*.9,w*1.15):t*(b-a)/830)/(b-a);e.u=u;e.style.width=720*u+"px";e.style.height=964*u+"px"});
@@ -480,9 +482,9 @@ function pas(t){const dt=Math.min(.05,Math.max(.001,(t-dernier)/1000));dernier=t
 const go=()=>{if(!marche){marche=true;dernier=performance.now();requestAnimationFrame(pas)}};
 addEventListener("scroll",()=>{if(sec.getBoundingClientRect().bottom>-200)go()},{passive:true});
 try{
-const T=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+const T=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js");
 const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");
-const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<820?1.6:2));
 const S=new T.Scene(),C=new T.PerspectiveCamera(58,1,.05,120),brume="#dfebd2";S.fog=new T.Fog(brume,11,62);
 const lo=new T.TextureLoader(),aniso=Math.min(8,R.capabilities.getMaxAnisotropy()),basic=o=>new T.MeshBasicMaterial(o);
 let haut=false,ST=[],prets=[];const tex=(n,f)=>{const t=lo.load(`p/d/${n}.webp`,()=>{ok();rendre()},undefined,()=>ok());let ok;prets.push(new Promise(r=>ok=r));t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;f&&f(t);return t};
@@ -530,17 +532,18 @@ const decoupe=()=>{const m=basic({color:"#fff",transparent:true,alphaTest:.04,si
  #endif`)};return m};
 const paroles=[],lire=$("lire"),V3=new T.Vector3();let parle=null;
 const ANG=.3,ECART=1.02,modeles=[],vivants=[],tailles=EXPO.map(id=>({W:DEBOUT[id][1]*.6,H:DEBOUT[id][1]}));
-function poser(n,H,x,z,ry,vu){const G=new T.Group();G.position.set(x,0,z);G.rotation.y=ry;S.add(G);const mt=decoupe(),o={G,mt};
- lo.load(`p/s/${n}.webp`,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;const W=H*t.image.width/t.image.height;
+const attente=[],econome=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||"");
+function poser(n,H,x,z,ry,vu,tard){const G=new T.Group();G.position.set(x,0,z);G.rotation.y=ry;S.add(G);const mt=decoupe(),o={G,mt};
+ const charge=()=>lo.load(`p/s/${n}.webp`,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;const W=H*t.image.width/t.image.height;
   const q=o.q=new T.Mesh(new T.PlaneGeometry(W,H),mt);q.position.y=H/2-.012;q.renderOrder=3;mt.map=t;mt.opacity=1;mt.needsUpdate=true;G.add(q);
   o.om=basic({map:t,color:"#141a10",transparent:true,opacity:.36,depthWrite:false,side:T.DoubleSide});const om=o.ombre=couche(W,H,o.om,x,z-.03,ry);om.renderOrder=1;
-  o.pm=basic({map:tache0(),transparent:true,depthWrite:false});const pd=o.pied=new T.Mesh(new T.PlaneGeometry(W*1.06,.62),o.pm);pd.rotation.x=-Math.PI/2;pd.position.set(0,.016,-.04);pd.renderOrder=2;G.add(pd);vu&&vu(W,q);rendre()});return o}
-items.forEach((m,i)=>{const s=i%2?-1:1,[n,H,anime]=DEBOUT[EXPO[i]],Q={},o=poser(n,H,s*ECART,-PAS*(i+1),-s*ANG,(W,q)=>{tailles[i].W=W;q.userData.i=i;modeles.push(q);if(anime==2)paroles.push(Q);Q.q=q;if(vue.clientWidth)etapes()});if(anime==1)vivants.push({n,i,mt:o.mt});Object.assign(Q,{n,i,H,mt:o.mt,G:o.G})});
+  o.pm=basic({map:tache0(),transparent:true,depthWrite:false});const pd=o.pied=new T.Mesh(new T.PlaneGeometry(W*1.06,.62),o.pm);pd.rotation.x=-Math.PI/2;pd.position.set(0,.016,-.04);pd.renderOrder=2;G.add(pd);vu&&vu(W,q);rendre()});tard?attente.push(charge):charge();return o}
+items.forEach((m,i)=>{const s=i%2?-1:1,[n,H,anime]=DEBOUT[EXPO[i]],Q={},o=poser(n,H,s*ECART,-PAS*(i+1),-s*ANG,(W,q)=>{tailles[i].W=W;q.userData.i=i;modeles.push(q);if(anime==2)paroles.push(Q);Q.q=q;if(vue.clientWidth)etapes()},i>3);if(anime==1)vivants.push({n,i,mt:o.mt});Object.assign(Q,{n,i,H,mt:o.mt,G:o.G})});
 // la femme qui ouvre le chemin : elle avance dans l'allée puis repart de l'entrée
 const elle=poser("marche",1.76,0,8,0),mv=document.createElement("video");mv.muted=mv.loop=mv.playsInline=true;mv.setAttribute("playsinline","");let t0=0,pret=false;
 function suivre(){if(!elle.q)return;const t=t0?((performance.now()-t0)/1000)%13:1.2,z=ST[0].z-(haut?2.9:3.5)-t*.8,o=(t0?ss(0,.5,t)*(1-ss(11.4,13,t)):1)*(1-ss(.35,.8,p))*ss(.7,1.8,C.position.z-z);
  elle.G.position.z=z;elle.ombre.position.z=z-.03;elle.mt.opacity=o;elle.om.opacity=o*.36;elle.pm.opacity=o;elle.G.visible=elle.ombre.visible=o>.01}
-function marcher(){if(calme.matches)return;const ok=p<.85&&!$("cine").open;if(ok&&!pret){pret=true;film("marche","s").then(u=>{mv.src=u;mv.addEventListener("playing",()=>{if(t0)return;const t=new T.VideoTexture(mv);let vu=0;const tic=()=>{if(++vu==4){elle.mt.film.value=1;elle.mt.map=t;elle.mt.needsUpdate=true;t0=performance.now()}if(!marche&&!mv.paused)rendre();mv.requestVideoFrameCallback?mv.requestVideoFrameCallback(tic):requestAnimationFrame(tic)};tic()});if(p<.85)mv.play().catch(()=>{})}).catch(()=>{})}
+function marcher(){if(calme.matches||econome)return;const ok=p<.85&&!$("cine").open;if(ok&&!pret){pret=true;film("marche","s").then(u=>{mv.src=u;mv.addEventListener("playing",()=>{if(t0)return;const t=new T.VideoTexture(mv);let vu=0;const tic=()=>{if(++vu==4){elle.mt.film.value=1;elle.mt.map=t;elle.mt.needsUpdate=true;t0=performance.now()}if(!marche&&!mv.paused)rendre();mv.requestVideoFrameCallback?mv.requestVideoFrameCallback(tic):requestAnimationFrame(tic)};tic()});if(p<.85)mv.play().catch(()=>{})}).catch(()=>{})}
  else if(mv.src){if(ok&&mv.paused)mv.play().catch(()=>{});else if(!ok&&!mv.paused)mv.pause()}}
 // positions de la caméra
 
@@ -555,18 +558,18 @@ function rendre(){if(!ST.length)return;const i=Math.max(0,Math.min(N,Math.floor(
  C.position.set(m("x",ss(0,.9,f)),m("y"),m("z"));lk.set(m("lx",r),m("ly"),m("lz",f<1?1-Math.pow(1-f,1.6):1));C.lookAt(lk);suivre();R.render(S,C)}
 // bouton lecture posé sur la personne ; le son s'arrête dès qu'on la dépasse
 function voix(){const o=paroles.find(o=>Math.abs(p-(o.i+1))<.32);if(parle&&Math.abs(p-(parle.i+1))>=.32)taire();
- for(const w of paroles)if(!w.v&&Math.abs(p-(w.i+1))<1.2){const v=w.v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.addEventListener("ended",()=>taire());film(w.n,"s").then(u=>{if(!v.src)v.src=u}).catch(()=>{})}
- lire.hidden=!o||parle==o;if(!o)return;V3.set(-.235*tailles[o.i].W,o.H*.5,.02).applyMatrix4(o.G.matrixWorld).project(C);lire.style.transform=`translate(${(V3.x+1)/2*vue.clientWidth}px,${(1-V3.y)/2*vue.clientHeight}px)`;lire.o=o;const m=items[o.i];lire.setAttribute("aria-label","Écouter : "+m.n)}
-function taire(){const o=parle;if(!o)return;parle=null;o.v.pause();o.v.currentTime=0;o.mt.film.value=0;o.mt.map=o.photo;o.mt.needsUpdate=true;rendre();voix()}
-lire.onclick=()=>{const o=lire.o,v=o?.v;if(!v)return;if(!v.src)v.src=`p/s/${o.n}.mp4`;v.muted=false;v.currentTime=0;parle=o;o.photo??=o.mt.map;lire.hidden=true;
- const pose=()=>{if(parle!=o)return;o.tx??=(t=>t)(new T.VideoTexture(v));o.mt.film.value=1;o.mt.map=o.tx;o.mt.needsUpdate=true;(function tic(){if(parle!=o)return;if(!marche)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)})()};
+ for(const w of paroles)if(!w.v&&Math.abs(p-(w.i+1))<1.2){const v=w.v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.preload="none";v.addEventListener("ended",()=>taire())}
+ lire.hidden=!o||parle==o&&!lire.classList.contains("charge");if(!o)return;V3.set(-.235*tailles[o.i].W,o.H*.5,.02).applyMatrix4(o.G.matrixWorld).project(C);lire.style.transform=`translate(${(V3.x+1)/2*vue.clientWidth}px,${(1-V3.y)/2*vue.clientHeight}px)`;lire.o=o;const m=items[o.i];lire.setAttribute("aria-label","Écouter : "+m.n)}
+function taire(){const o=parle;if(!o)return;parle=null;lire.classList.remove("charge");o.v.pause();o.v.currentTime=0;o.mt.film.value=0;o.mt.map=o.photo;o.mt.needsUpdate=true;rendre();voix()}
+lire.onclick=()=>{const o=lire.o,v=o?.v;if(!v)return;if(parle==o)return taire();if(!v.src)v.src=`p/s/${o.n}.mp4`;v.muted=false;v.currentTime=0;parle=o;o.photo??=o.mt.map;lire.classList.add("charge");
+ const pose=()=>{lire.classList.remove("charge");if(parle!=o)return;lire.hidden=true;o.tx??=(t=>t)(new T.VideoTexture(v));o.mt.film.value=1;o.mt.map=o.tx;o.mt.needsUpdate=true;(function tic(){if(parle!=o)return;if(!marche)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)})()};
  v.play().then(()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(pose):setTimeout(pose,120)).catch(()=>{if(parle==o)taire()})};
 document.addEventListener("visibilitychange",()=>document.hidden&&taire());
 // une présentatrice s'anime quand on s'en approche, et se met en pause derrière nous
-function animer(){if(calme.matches)return;for(const o of vivants){const pres=Math.abs(p-(o.i+1))<.8;if(pres&&!o.vid){const v=o.vid=document.createElement("video");v.muted=v.loop=v.playsInline=true;v.setAttribute("playsinline","");
+function animer(){if(calme.matches||econome)return;for(const o of vivants){const pres=Math.abs(p-(o.i+1))<.8;if(pres&&!o.vid){const v=o.vid=document.createElement("video");v.muted=v.loop=v.playsInline=true;v.setAttribute("playsinline","");
   film(o.n,"s").then(u=>{v.src=u;v.addEventListener("playing",()=>{if(o.tx)return;const t=o.tx=new T.VideoTexture(v);let vu=0;const tic=()=>{if(++vu==4){o.mt.film.value=1;o.mt.map=t;o.mt.needsUpdate=true}if(!marche&&!v.paused)rendre();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tic):requestAnimationFrame(tic)};tic()});if(Math.abs(p-(o.i+1))<.8)v.play().catch(()=>{})}).catch(()=>{o.vid=null})}
  else if(o.vid?.src){if(pres&&o.vid.paused&&!$("cine").open)o.vid.play().catch(()=>{});else if(!pres&&!o.vid.paused)o.vid.pause()}}}
-dessine=()=>{rendre();voix();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);if(p<.12)guide();
+dessine=()=>{if(p>.05)while(attente.length)attente.shift()();rendre();voix();animer();marcher()};etapes();await Promise.all(prets);dessine();vue.prepend(cv);if(p<.12)guide();
 new ResizeObserver(()=>{etapes();rendre();voix()}).observe(vue);
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cv.remove()});cv.addEventListener("webglcontextrestored",()=>{vue.prepend(cv);rendre()});
 const ray=new T.Raycaster(),vise=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);return ray.intersectObjects(modeles)[0]};
